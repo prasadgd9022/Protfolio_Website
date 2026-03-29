@@ -608,6 +608,45 @@
   color: var(--primary-color);
 }
 
+.form-message {
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-weight: 500;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-message.success {
+  background: rgba(59, 216, 13, 0.1);
+  color: #22c55e;
+  border: 1px solid #22c55e;
+}
+
+.form-message.error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid #ef4444;
+}
+
+.dark-mode .form-message.success {
+  background: rgba(59, 216, 13, 0.15);
+}
+
+.dark-mode .form-message.error {
+  background: rgba(239, 68, 68, 0.15);
+}
+
 .form-group {
   margin-bottom: 25px;
 }
@@ -646,6 +685,18 @@
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
+.form-group input:disabled,
+.form-group textarea:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: #f5f5f5;
+}
+
+.dark-mode .form-group input:disabled,
+.dark-mode .form-group textarea:disabled {
+  background: #0f172a;
+}
+
 .submit-button {
   width: 100%;
   background-color: var(--primary-color);
@@ -658,10 +709,16 @@
   transition: all 0.3s ease;
 }
 
-.submit-button:hover {
+.submit-button:hover:not(:disabled) {
   background-color: var(--secondary-color);
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+.submit-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
 }
 
 @media (max-width: 768px) {

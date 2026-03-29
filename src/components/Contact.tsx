@@ -19,6 +19,8 @@ export default function Contact() {
     email: '',
     message: ''
   })
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
 
   const contactInfo: ContactInfo = {
     name: 'Prasad Dharaskar',
@@ -53,13 +55,35 @@ export default function Contact() {
     }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Open email client with pre-filled info
-    const mailtoLink = `mailto:${contactInfo.email}?subject=Portfolio%20Contact&body=Name:%20${formData.name}%0AEmail:%20${formData.email}%0A%0AMessage:%0A${formData.message}`
-    window.location.href = mailtoLink
-    // Reset form
-    setFormData({ name: '', email: '', message: '' })
+    setLoading(true)
+    setMessage(null)
+
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+      const response = await fetch(`${apiUrl}/api/contacts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setMessage({ type: 'success', text: '✅ Message sent successfully! I\'ll get back to you soon.' })
+        setFormData({ name: '', email: '', message: '' })
+      } else {
+        setMessage({ type: 'error', text: `❌ Error: ${data.error}` })
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: '❌ Failed to send message. Please try again or contact me directly.' })
+      console.error('Error:', error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -106,6 +130,13 @@ export default function Contact() {
           {/* Contact Form */}
           <form className="contact-form" onSubmit={handleSubmit}>
             <h3>Send a Message</h3>
+            
+            {message && (
+              <div className={`form-message ${message.type}`}>
+                {message.text}
+              </div>
+            )}
+
             <div className="form-group">
               <label htmlFor="name">Name</label>
               <input
@@ -115,6 +146,7 @@ export default function Contact() {
                 value={formData.name}
                 onChange={handleChange}
                 required
+                disabled={loading}
               />
             </div>
             <div className="form-group">
@@ -126,6 +158,7 @@ export default function Contact() {
                 value={formData.email}
                 onChange={handleChange}
                 required
+                disabled={loading}
               />
             </div>
             <div className="form-group">
@@ -137,9 +170,12 @@ export default function Contact() {
                 onChange={handleChange}
                 rows={5}
                 required
+                disabled={loading}
               />
             </div>
-            <button type="submit" className="submit-button">Send Message</button>
+            <button type="submit" className="submit-button" disabled={loading}>
+              {loading ? 'Sending...' : 'Send Message'}
+            </button>
           </form>
         </div>
       </div>
