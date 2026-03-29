@@ -1,0 +1,14 @@
+import './App.css'
+
+function App() {
+  return (
+    <div className="app">
+      <main className="main-content">
+        <h1>Welcome to Your Portfolio</h1>
+        <p>This is your portfolio website built with React and Vite.</p>
+      </main>
+    </div>
+  )
+}
+
+export default App
